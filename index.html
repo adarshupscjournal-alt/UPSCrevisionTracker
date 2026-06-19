@@ -1,0 +1,537 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Georgia',serif;background:#f0ece4;}
+#app{display:flex;height:660px;background:#f0ece4;}
+.sidebar{width:240px;min-width:240px;background:#f0ece4;border-right:1px solid #ddd8cc;display:flex;flex-direction:column;}
+.sidebar-brand{padding:18px 20px 16px;border-bottom:1px solid #ddd8cc;}
+.brand-icon{width:36px;height:36px;background:#1a2f5a;border-radius:8px;display:flex;align-items:center;justify-content:center;float:left;margin-right:10px;}
+.brand-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;}
+.brand-text{overflow:hidden;padding-top:2px;}
+.brand-name{font-size:14px;font-weight:700;color:#1a2f5a;}
+.brand-sub{font-size:10px;color:#7a8099;letter-spacing:0.08em;}
+.sidebar-nav{padding:12px 0;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:#5a6070;font-size:14px;font-family:'Georgia',serif;transition:all 0.1s;}
+.nav-item:hover{color:#1a2f5a;background:rgba(26,47,90,0.06);}
+.nav-item.active{color:#1a2f5a;background:rgba(26,47,90,0.09);font-weight:600;}
+.nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;}
+.sidebar-quote{padding:14px 20px;border-top:1px solid #ddd8cc;}
+.sq-text{font-size:11px;color:#9a9fa8;font-style:italic;line-height:1.5;}
+.sq-attr{font-size:10px;color:#b0b4bc;margin-top:4px;}
+.main{flex:1;overflow-y:auto;padding:32px 36px;background:#f7f4ef;}
+.page{display:none;}
+.page.active{display:block;}
+h1.pt{font-size:26px;font-weight:700;color:#1a2f5a;margin-bottom:4px;font-family:'Georgia',serif;}
+.ps{font-size:13px;color:#7a8099;margin-bottom:22px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px;}
+.stat-card{background:#fff;border:1px solid #e8e4dc;border-radius:10px;padding:16px 18px;}
+.stat-lbl{font-size:11px;color:#9a9fa8;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;font-family:sans-serif;}
+.stat-val{font-size:30px;font-weight:700;font-family:'Georgia',serif;}
+.c-dark{color:#1a2f5a;}.c-org{color:#d97706;}.c-red{color:#b91c1c;}.c-grn{color:#15803d;}
+.sec-lbl{font-size:11px;color:#9a9fa8;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;font-family:sans-serif;font-weight:600;}
+.empty-box{background:#fff;border:1px solid #e8e4dc;border-radius:10px;padding:28px 22px;text-align:center;}
+.empty-box p{font-size:14px;color:#7a8099;}
+.empty-box a{color:#1a2f5a;text-decoration:underline;cursor:pointer;}
+.today-card-wrap{background:#eaecf3;border-radius:12px;padding:44px 24px;text-align:center;}
+.today-icon{width:52px;height:52px;background:#d4d8e8;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.today-icon svg{width:24px;height:24px;stroke:#1a2f5a;fill:none;stroke-width:2;}
+.today-title{font-size:17px;font-weight:700;color:#1a2f5a;margin-bottom:7px;}
+.today-desc{font-size:13px;color:#6a7080;max-width:320px;margin:0 auto;}
+.rev-item{background:#fff;border:1px solid #e8e4dc;border-radius:10px;padding:13px 16px;margin-bottom:9px;display:flex;align-items:center;gap:12px;transition:border-color 0.2s;}
+.rev-item.is-done{border-color:#c8e6c9;background:#f9fef9;}
+.rii{flex:1;}
+.ri-topic{font-size:14px;color:#1a2f5a;font-weight:600;}
+.ri-topic.struck{text-decoration:line-through;color:#9a9fa8;}
+.ri-cat{font-size:12px;color:#9a9fa8;margin-top:2px;}
+.rev-badge{font-size:11px;padding:3px 10px;border-radius:99px;font-family:sans-serif;white-space:nowrap;}
+.b-today{background:#fef3c7;color:#92400e;}.b-overdue{background:#fee2e2;color:#991b1b;}
+.b-r1{background:#dbeafe;color:#1e40af;}.b-r2{background:#ede9fe;color:#5b21b6;}
+.b-r3{background:#d1fae5;color:#065f46;}.b-r4{background:#fce7f3;color:#9d174d;}
+.b-done{background:#f0fdf4;color:#166534;}
+.action-btns{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+.rev-check{width:28px;height:28px;border-radius:50%;border:1.5px solid #c0c8d8;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.rev-check.done{background:#15803d;border-color:#15803d;color:#fff;}
+.rev-check svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;}
+.undo-btn{background:none;border:1px solid #d0ccc4;border-radius:6px;font-size:11px;padding:4px 9px;cursor:pointer;color:#7a8099;font-family:sans-serif;display:none;white-space:nowrap;}
+.undo-btn:hover{background:#f0ece4;color:#1a2f5a;}
+.undo-btn.visible{display:inline-block;}
+.session-card{background:#fff;border:1px solid #e8e4dc;border-radius:12px;padding:26px 30px;max-width:700px;}
+.session-card h3{font-size:15px;font-weight:700;color:#1a2f5a;margin-bottom:4px;}
+.session-card p{font-size:12px;color:#9a9fa8;margin-bottom:18px;}
+.flbl{font-size:13px;color:#1a2f5a;font-weight:600;margin-bottom:5px;display:block;font-family:sans-serif;}
+textarea.fi{width:100%;border:1px solid #d4d0c8;border-radius:8px;padding:11px 13px;font-size:13px;font-family:'Georgia',serif;color:#1a2f5a;resize:vertical;min-height:110px;background:#fff;outline:none;}
+textarea.fi:focus{border-color:#1a2f5a;}
+input.fi{width:100%;border:1px solid #d4d0c8;border-radius:8px;padding:9px 13px;font-size:13px;font-family:'Georgia',serif;color:#1a2f5a;background:#fff;outline:none;}
+input.fi:focus{border-color:#1a2f5a;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.form-hint{font-size:11px;color:#9a9fa8;margin-top:5px;}
+.btn-add-tracker{background:#1a2f5a;color:#fff;border:none;border-radius:8px;padding:13px 22px;font-size:14px;font-family:'Georgia',serif;font-weight:700;cursor:pointer;width:100%;margin-top:18px;}
+.btn-add-tracker:hover{background:#263d72;}
+.search-bar{position:relative;margin-bottom:20px;}
+.search-bar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:#9a9fa8;fill:none;stroke-width:2;}
+.search-bar input{width:100%;border:1px solid #ddd8cc;border-radius:10px;padding:11px 14px 11px 40px;font-size:13px;background:#fff;color:#1a2f5a;outline:none;font-family:'Georgia',serif;}
+.search-bar input:focus{border-color:#1a2f5a;}
+/* TOPIC CARDS GRID */
+.topics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.topic-card-big{background:#fff;border:1px solid #e8e4dc;border-radius:12px;padding:18px 20px;cursor:pointer;transition:border-color 0.15s,box-shadow 0.15s;}
+.topic-card-big:hover{border-color:#b0b8cc;box-shadow:0 2px 8px rgba(26,47,90,0.07);}
+.tcb-name{font-size:15px;font-weight:700;color:#1a2f5a;margin-bottom:3px;}
+.tcb-date{font-size:12px;color:#9a9fa8;margin-bottom:14px;}
+.tcb-prog-label{display:flex;justify-content:space-between;font-size:11px;color:#9a9fa8;font-family:sans-serif;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:5px;}
+.tcb-bar-bg{height:6px;background:#e8e4dc;border-radius:99px;overflow:hidden;}
+.tcb-bar-fill{height:100%;border-radius:99px;background:#1a2f5a;transition:width 0.3s;}
+/* TOPIC DETAIL VIEW */
+.detail-back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#5a6070;cursor:pointer;margin-bottom:20px;background:none;border:none;font-family:'Georgia',serif;}
+.detail-back:hover{color:#1a2f5a;}
+.detail-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;}
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;}
+.detail-title{font-size:28px;font-weight:700;color:#1a2f5a;font-family:'Georgia',serif;}
+.detail-btns{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.btn-edit{background:#fff;border:1px solid #d0ccc4;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;color:#1a2f5a;font-family:'Georgia',serif;display:flex;align-items:center;gap:6px;}
+.btn-edit:hover{background:#f5f2ec;}
+.btn-edit svg{width:14px;height:14px;stroke:#1a2f5a;fill:none;stroke-width:2;}
+.btn-delete{background:#c0392b;border:none;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;color:#fff;font-family:'Georgia',serif;font-weight:700;display:flex;align-items:center;gap:6px;}
+.btn-delete:hover{background:#a93226;}
+.btn-delete svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;}
+.detail-started{display:flex;align-items:center;gap:6px;font-size:13px;color:#9a9fa8;margin-bottom:24px;}
+.detail-started svg{width:14px;height:14px;stroke:#9a9fa8;fill:none;stroke-width:2;}
+.detail-rev-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.detail-rev-title{font-size:17px;font-weight:700;color:#1a2f5a;}
+.detail-count-pill{background:#f0ece4;border:1px solid #ddd8cc;border-radius:99px;padding:5px 14px;font-size:12px;color:#5a6070;font-family:sans-serif;}
+.rev-cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.rcard{background:#fff;border:1px solid #e8e4dc;border-radius:12px;padding:16px 14px 14px;position:relative;}
+.rcard.done-card{background:#f0fdf4;border-color:#86efac;}
+.rcard.overdue-card{background:#fff8f8;border-color:#fca5a5;}
+.rcard.today-card-r{background:#fffbeb;border-color:#fcd34d;}
+.rcard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.rcard-tag{background:#e8eaf6;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:700;color:#3949ab;font-family:sans-serif;}
+.rcard.done-card .rcard-tag{background:#dcfce7;color:#166534;}
+.rcard.overdue-card .rcard-tag{background:#fee2e2;color:#991b1b;}
+.rcard.today-card-r .rcard-tag{background:#fef3c7;color:#92400e;}
+.rcard-icon svg{width:18px;height:18px;fill:none;stroke-width:1.5;}
+.rcard-icon.pending svg{stroke:#c0c8d8;}
+.rcard-icon.done-i svg{stroke:#16a34a;}
+.rcard-icon.overdue-i svg{stroke:#dc2626;}
+.rcard-icon.today-i svg{stroke:#d97706;}
+.rcard-when{font-size:10px;color:#9a9fa8;font-family:sans-serif;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;}
+.rcard-date{font-size:15px;font-weight:700;color:#1a2f5a;font-family:'Georgia',serif;}
+.rcard.done-card .rcard-date{color:#15803d;}
+/* TRACKER TABLE */
+.tracker-header-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;}
+.tracker-hint{font-size:12px;color:#9a9fa8;}
+.tracker-hint a{color:#1a2f5a;text-decoration:underline;cursor:pointer;}
+.tbl-wrap{background:#fff;border:1px solid #e0dbd0;border-radius:12px;overflow:hidden;}
+table.rtbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+table.rtbl th,table.rtbl td{border:1px solid #ebe7df;text-align:center;padding:0;}
+table.rtbl th{background:#f5f2ec;font-family:sans-serif;}
+table.rtbl tr:last-child td{border-bottom:none;}
+table.rtbl td:first-child,table.rtbl th:first-child{border-left:none;}
+table.rtbl td:last-child,table.rtbl th:last-child{border-right:none;}
+table.rtbl tr:first-child th{border-top:none;}
+.th-num{width:44px;font-size:11px;color:#9a9fa8;padding:10px 0;font-weight:600;letter-spacing:0.04em;}
+.th-topic{text-align:left !important;padding:10px 14px !important;font-size:12px;color:#5a6070;font-weight:600;letter-spacing:0.04em;}
+.th-r{width:58px;}
+.th-r-top{font-size:12px;color:#1a2f5a;font-weight:700;padding-top:10px;}
+.th-r-day{font-size:10px;color:#9a9fa8;font-family:sans-serif;padding-bottom:8px;}
+.td-num{font-size:12px;color:#9a9fa8;font-family:sans-serif;padding:14px 0;width:44px;}
+.td-topic{text-align:left !important;padding:12px 14px !important;}
+.td-topic-name{font-size:13px;font-weight:700;color:#1a2f5a;}
+.td-topic-sub{font-size:11px;color:#9a9fa8;font-family:sans-serif;margin-top:2px;}
+.td-check{width:58px;padding:10px 0;}
+.chk-cell{width:26px;height:26px;border-radius:6px;border:1.5px solid #d0ccc4;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+.chk-cell svg{width:13px;height:13px;fill:none;stroke-width:2.5;}
+.chk-cell.st-done{background:#15803d;border-color:#15803d;}
+.chk-cell.st-done svg{stroke:#fff;}
+.chk-cell.st-overdue{background:#fff0f0;border-color:#f87171;}
+.chk-cell.st-overdue svg{stroke:#f87171;}
+.chk-cell.st-pending svg{stroke:#d0ccc4;}
+.chk-cell.st-future{background:#f7f4ef;border-color:#e0dbd0;}
+.chk-cell.st-future svg{stroke:#e0dbd0;}
+.legend{display:flex;align-items:center;gap:18px;margin-top:14px;font-size:12px;color:#5a6070;font-family:sans-serif;}
+.leg-item{display:flex;align-items:center;gap:6px;}
+.leg-box{width:20px;height:20px;border-radius:5px;border:1.5px solid;display:flex;align-items:center;justify-content:center;}
+.leg-box svg{width:11px;height:11px;fill:none;stroke-width:2.5;}
+.leg-done{background:#15803d;border-color:#15803d;}.leg-done svg{stroke:#fff;}
+.leg-overdue{background:#fff0f0;border-color:#f87171;}.leg-overdue svg{stroke:#f87171;}
+.leg-pending{background:#fff;border-color:#d0ccc4;}.leg-pending svg{stroke:#d0ccc4;}
+/* EDIT MODAL */
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;z-index:50;}
+.modal-box{background:#fff;border-radius:12px;padding:24px 28px;width:340px;border:1px solid #e0dbd0;}
+.modal-box h3{font-size:15px;font-weight:700;color:#1a2f5a;margin-bottom:16px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.btn-cancel{background:#fff;border:1px solid #d0ccc4;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;color:#5a6070;font-family:'Georgia',serif;}
+.btn-save{background:#1a2f5a;border:none;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer;color:#fff;font-family:'Georgia',serif;font-weight:700;}
+</style>
+
+<div id="app" style="position:relative;">
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div class="brand-text"><div class="brand-name">UPSC Tracker</div><div class="brand-sub">REVISION COMMAND</div></div>
+      <div style="clear:both;"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="goTo('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
+      <div class="nav-item" onclick="goTo('today')"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Today</div>
+      <div class="nav-item" onclick="goTo('tracker')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>Tracker</div>
+      <div class="nav-item" onclick="goTo('topics')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Topics</div>
+      <div class="nav-item" onclick="goTo('addstudy')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add Study</div>
+    </nav>
+    <div class="sidebar-quote"><div class="sq-text" id="daily-quote"></div><div class="sq-attr" id="daily-attr"></div></div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <h1 class="pt">Dashboard</h1>
+      <div class="ps" id="dash-date"></div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div class="sec-lbl">NEXT 7 DAYS</div>
+      <div id="dash-next7"></div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="page" id="page-today">
+      <h1 class="pt">Today's Protocol</h1>
+      <div class="ps" id="today-date"></div>
+      <div id="today-body"></div>
+    </div>
+
+    <!-- TRACKER -->
+    <div class="page" id="page-tracker">
+      <div class="tracker-header-row">
+        <h1 class="pt" style="margin-bottom:0;">Revision Tracker</h1>
+        <span class="tracker-hint">Mark revisions done from the <a onclick="goTo('today')">Today</a> section</span>
+      </div>
+      <div id="tracker-body"></div>
+    </div>
+
+    <!-- TOPICS LIST -->
+    <div class="page" id="page-topics">
+      <h1 class="pt">Syllabus Archive</h1>
+      <div class="ps">Track your progress across all studied topics.</div>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search topics or categories..." id="topics-search" oninput="renderTopics()" />
+      </div>
+      <div id="topics-body"></div>
+    </div>
+
+    <!-- TOPIC DETAIL -->
+    <div class="page" id="page-detail">
+      <div id="detail-body"></div>
+    </div>
+
+    <!-- ADD STUDY -->
+    <div class="page" id="page-addstudy">
+      <h1 class="pt">Add Study Session</h1>
+      <div class="ps">Record what you studied today. The tracker will schedule the revisions.</div>
+      <div class="session-card">
+        <h3>Session Details</h3>
+        <p>Enter one topic per line if you studied multiple topics.</p>
+        <label class="flbl">Topics Covered</label>
+        <textarea class="fi" id="f-topics" placeholder="e.g. Fundamental Rights&#10;Monetary Policy&#10;Ocean Currents"></textarea>
+        <div class="form-hint">Each line will be tracked as a separate topic with its own R1–R8 revision schedule.</div>
+        <div class="form-row-2">
+          <div><label class="flbl" style="margin-top:0;">Subject / Category (Optional)</label><input class="fi" id="f-cat" placeholder="e.g. Polity, Economy, Geography" /></div>
+          <div><label class="flbl" style="margin-top:0;">Date Studied</label><input class="fi" type="date" id="f-date" /></div>
+        </div>
+        <button class="btn-add-tracker" onclick="addStudySession()">Add to Tracker</button>
+        <div id="add-feedback" style="font-size:13px;margin-top:10px;text-align:center;"></div>
+      </div>
+      <div style="margin-top:22px;background:#fff;border:1px solid #e8e4dc;border-radius:10px;padding:20px 24px;max-width:700px;">
+        <div class="sec-lbl" style="margin-bottom:12px;">YOUR REVISION SCHEDULE</div>
+        <table style="width:100%;font-size:13px;font-family:sans-serif;border-collapse:collapse;">
+          <tr style="border-bottom:1px solid #e8e4dc;"><th style="text-align:left;padding:7px 0;color:#1a2f5a;font-weight:600;">Revision</th><th style="text-align:left;padding:7px 0;color:#1a2f5a;font-weight:600;">When</th><th style="text-align:left;padding:7px 0;color:#1a2f5a;font-weight:600;">Purpose</th></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R1</td><td style="padding:7px 0;color:#5a6070;">Same day</td><td style="padding:7px 0;color:#9a9fa8;">Initial encoding</td></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R2</td><td style="padding:7px 0;color:#5a6070;">Next day</td><td style="padding:7px 0;color:#9a9fa8;">Consolidation</td></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R3</td><td style="padding:7px 0;color:#5a6070;">Day 3</td><td style="padding:7px 0;color:#9a9fa8;">Short-term lock-in</td></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R4</td><td style="padding:7px 0;color:#5a6070;">Day 7</td><td style="padding:7px 0;color:#9a9fa8;">Weekly review</td></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R5</td><td style="padding:7px 0;color:#5a6070;">Day 15</td><td style="padding:7px 0;color:#9a9fa8;">Fortnightly recall</td></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R6</td><td style="padding:7px 0;color:#5a6070;">Day 30</td><td style="padding:7px 0;color:#9a9fa8;">Monthly retention</td></tr>
+          <tr style="border-bottom:1px solid #f0ece4;"><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R7</td><td style="padding:7px 0;color:#5a6070;">Day 60</td><td style="padding:7px 0;color:#9a9fa8;">Long-term memory</td></tr>
+          <tr><td style="padding:7px 0;color:#1a2f5a;font-weight:600;">R8</td><td style="padding:7px 0;color:#5a6070;">Day 120</td><td style="padding:7px 0;color:#9a9fa8;">Permanent retention</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-bg" id="edit-modal" style="display:none;" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3>Edit Topic</h3>
+      <div style="margin-bottom:12px;"><label class="flbl">Topic Name</label><input class="fi" id="edit-name" /></div>
+      <div style="margin-bottom:12px;"><label class="flbl">Category</label><input class="fi" id="edit-cat" placeholder="e.g. Polity, Economy" /></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="document.getElementById('edit-modal').style.display='none'">Cancel</button>
+        <button class="btn-save" onclick="saveEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='upsc_v5';
+const INTERVALS=[0,1,3,7,15,30,60,120];
+const R_LABELS=['R1','R2','R3','R4','R5','R6','R7','R8'];
+const R_WHEN=['Same day','Next day','Day 3','Day 7','Day 15','Day 30','Day 60','Day 120'];
+const R_DAY=['Day 0','Day 1','Day 3','Day 7','Day 15','Day 30','Day 60','Day 120'];
+const BADGE_CLS=['b-r1','b-r2','b-r3','b-r4','b-r3','b-r2','b-r1','b-done'];
+const CKSVG=`<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+const CLKSVG=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+
+const QUOTES=[
+  {q:"Discipline equals freedom.",a:"— Jocko Willink"},{q:"Success is the sum of small efforts, repeated day in and day out.",a:"— Robert Collier"},
+  {q:"The secret of getting ahead is getting started.",a:"— Mark Twain"},{q:"An investment in knowledge pays the best interest.",a:"— Benjamin Franklin"},
+  {q:"Do not wait; the time will never be just right.",a:"— Napoleon Hill"},{q:"The expert in anything was once a beginner.",a:"— Helen Hayes"},
+  {q:"Push yourself, because no one else is going to do it for you.",a:"— Anonymous"},{q:"Great things never come from comfort zones.",a:"— Anonymous"},
+  {q:"Don't stop when you're tired. Stop when you're done.",a:"— Anonymous"},{q:"Wake up with determination. Go to bed with satisfaction.",a:"— Anonymous"},
+  {q:"Do something today that your future self will thank you for.",a:"— Sean Patrick Flanery"},{q:"Don't wait for opportunity. Create it.",a:"— Anonymous"},
+  {q:"Believe you can and you're halfway there.",a:"— Theodore Roosevelt"},{q:"The only way to do great work is to love what you do.",a:"— Steve Jobs"},
+  {q:"In the middle of every difficulty lies opportunity.",a:"— Albert Einstein"},{q:"It does not matter how slowly you go as long as you do not stop.",a:"— Confucius"},
+  {q:"Everything you've ever wanted is on the other side of fear.",a:"— George Addair"},{q:"Knowledge is power.",a:"— Francis Bacon"},
+  {q:"You don't have to be great to start, but you have to start to be great.",a:"— Zig Ziglar"},{q:"Small daily improvements over time lead to stunning results.",a:"— Robin Sharma"},
+  {q:"Your future is created by what you do today, not tomorrow.",a:"— Robert Kiyosaki"},{q:"The man who moves a mountain begins by carrying away small stones.",a:"— Confucius"},
+  {q:"Consistency is the key to achieving and maintaining momentum.",a:"— Anonymous"},{q:"Hardships often prepare ordinary people for an extraordinary destiny.",a:"— C.S. Lewis"},
+  {q:"The only limit to our realization of tomorrow will be our doubts of today.",a:"— Franklin D. Roosevelt"},{q:"Success doesn't just find you. You have to go out and get it.",a:"— Anonymous"},
+  {q:"It's going to be hard, but hard does not mean impossible.",a:"— Anonymous"},{q:"The key to success is to focus on goals, not obstacles.",a:"— Anonymous"},
+  {q:"Believe in yourself. You are braver than you think.",a:"— Anonymous"},{q:"Dream bigger. Do bigger.",a:"— Anonymous"},
+  {q:"The harder you work for something, the greater you'll feel when you achieve it.",a:"— Anonymous"}
+];
+
+function getDQ(){const s=new Date(new Date().getFullYear(),0,0);const d=Math.floor((new Date()-s)/86400000);return QUOTES[d%QUOTES.length];}
+
+let db={topics:[]};
+let editingId=null;
+
+function loadDB(){try{const r=localStorage.getItem(KEY);if(r)db=JSON.parse(r);}catch(e){}if(!db.topics)db.topics=[];}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function today(){const d=new Date();d.setHours(0,0,0,0);return d;}
+function ds(d){return d.toISOString().split('T')[0];}
+function pd(s){return new Date(s+'T00:00:00');}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtDate(s){return pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function getRevDates(studiedDate){return INTERVALS.map(n=>ds(addDays(pd(studiedDate),n)));}
+
+function getStatus(t){
+  const tod=ds(today());
+  for(let i=0;i<8;i++){
+    if(!t.completed[i]){
+      if(t.revisions[i]<tod)return{status:'overdue',idx:i,label:'Overdue',badge:'b-overdue',date:t.revisions[i]};
+      if(t.revisions[i]===tod)return{status:'today',idx:i,label:'Due Today',badge:'b-today',date:t.revisions[i]};
+      return{status:'upcoming',idx:i,label:R_LABELS[i]+' · '+R_WHEN[i],badge:BADGE_CLS[i],date:t.revisions[i]};
+    }
+  }
+  return{status:'done',idx:8,label:'All 8 done ✓',badge:'b-done',date:null};
+}
+
+function getCellState(t,i){
+  const tod=ds(today());
+  if(t.completed[i])return'done';
+  if(t.revisions[i]<tod)return'overdue';
+  if(t.revisions[i]===tod)return'pending';
+  return'future';
+}
+
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  ['dashboard','today','tracker','topics','addstudy'].forEach((p,i)=>{
+    if(p===page)document.querySelectorAll('.nav-item')[i].classList.add('active');
+  });
+  if(page==='dashboard')renderDashboard();
+  if(page==='today')renderToday();
+  if(page==='tracker')renderTracker();
+  if(page==='topics')renderTopics();
+  if(page==='addstudy'){document.getElementById('f-date').value=ds(today());document.getElementById('add-feedback').textContent='';}
+}
+
+function openDetail(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  renderDetail(id);
+}
+
+function renderDashboard(){
+  const opt={weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-IN',opt);
+  let total=db.topics.length,dueToday=0,overdue=0,done=0;
+  const in7=ds(addDays(today(),7));const next7=[];
+  db.topics.forEach(t=>{
+    const s=getStatus(t);
+    if(s.status==='done')done++;
+    else if(s.status==='today')dueToday++;
+    else if(s.status==='overdue')overdue++;
+    if((s.status==='today'||s.status==='upcoming'||s.status==='overdue')&&s.date&&s.date<=in7)next7.push({t,s});
+  });
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-lbl">TOPICS</div><div class="stat-val c-dark">${total}</div></div>
+    <div class="stat-card"><div class="stat-lbl">DUE TODAY</div><div class="stat-val c-org">${dueToday}</div></div>
+    <div class="stat-card"><div class="stat-lbl">OVERDUE</div><div class="stat-val c-red">${overdue}</div></div>
+    <div class="stat-card"><div class="stat-lbl">DONE</div><div class="stat-val c-grn">${done}</div></div>`;
+  if(!next7.length){document.getElementById('dash-next7').innerHTML=`<div class="empty-box"><p>No upcoming revisions. <a onclick="goTo('addstudy')">Add topics you studied</a> to build your schedule.</p></div>`;return;}
+  next7.sort((a,b)=>a.s.date.localeCompare(b.s.date));
+  const groups={};
+  next7.forEach(({t,s})=>{
+    const d=pd(s.date);const tod=today();const diff=Math.round((d-tod)/86400000);
+    let grp=diff<0?'⚠ Overdue':diff===0?'Today':diff===1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
+    if(!groups[grp])groups[grp]=[];groups[grp].push({t,s});
+  });
+  document.getElementById('dash-next7').innerHTML=Object.entries(groups).map(([grp,items])=>`
+    <div class="sec-lbl" style="margin-top:14px;">${grp}</div>
+    ${items.map(({t,s})=>`<div class="rev-item"><div class="rii"><div class="ri-topic">${esc(t.name)}</div><div class="ri-cat">${esc(t.category||'')}</div></div><span class="rev-badge ${s.badge}">${s.label}</span></div>`).join('')}`).join('');
+}
+
+function renderToday(){
+  const opt={weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-IN',opt);
+  const tod=ds(today());
+  const allDue=db.topics.filter(t=>{
+    const s=getStatus(t);
+    if(s.status==='today'||s.status==='overdue')return true;
+    for(let i=0;i<8;i++){if(t.completed[i]&&t.revisions[i]===tod)return true;}
+    return false;
+  });
+  if(!allDue.length){
+    document.getElementById('today-body').innerHTML=`<div class="today-card-wrap"><div class="today-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="today-title">All clear for today.</div><div class="today-desc">You've completed all scheduled revisions. Rest your mind, or add new topics you've studied today.</div></div>`;
+    return;
+  }
+  document.getElementById('today-body').innerHTML=allDue.map(t=>{
+    const tod2=ds(today());let idx=-1;
+    for(let i=0;i<8;i++){if(t.revisions[i]===tod2){idx=i;break;}if(t.revisions[i]<tod2&&!t.completed[i]){idx=i;break;}}
+    if(idx===-1){for(let i=0;i<8;i++){if(t.completed[i]&&t.revisions[i]===tod2){idx=i;break;}}}
+    if(idx===-1)return'';
+    const isDone=t.completed[idx];
+    return `<div class="rev-item${isDone?' is-done':''}">
+      <div class="rii"><div class="ri-topic${isDone?' struck':''}">${esc(t.name)}</div><div class="ri-cat">${esc(t.category||'General')} · ${R_LABELS[idx]} of 8 · ${R_WHEN[idx]}</div></div>
+      <div class="action-btns">
+        ${isDone?`<button class="undo-btn visible" onclick="undoDone('${t.id}',${idx})">↩ Undo</button>`:''}
+        <button class="rev-check${isDone?' done':''}" onclick="markDone('${t.id}',${idx})"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>
+      </div>
+    </div>`;
+  }).filter(Boolean).join('');
+}
+
+function markDone(id,i){const t=db.topics.find(x=>x.id===id);if(!t||t.completed[i])return;t.completed[i]=true;saveDB();renderToday();renderDashboard();}
+function undoDone(id,i){const t=db.topics.find(x=>x.id===id);if(!t)return;t.completed[i]=false;saveDB();renderToday();renderDashboard();}
+
+function renderTracker(){
+  const el=document.getElementById('tracker-body');
+  if(!db.topics.length){el.innerHTML=`<p style="color:#9a9fa8;font-size:14px;margin-top:8px;">No topics yet. <a style="color:#1a2f5a;cursor:pointer;text-decoration:underline;" onclick="goTo('addstudy')">Add topics you studied</a> and they will appear here.</p>`;return;}
+  const headerCols=R_LABELS.map((r,i)=>`<th class="th-r"><div class="th-r-top">${r}</div><div class="th-r-day">${R_DAY[i]}</div></th>`).join('');
+  const rows=db.topics.map((t,idx)=>{
+    const cells=INTERVALS.map((_,i)=>{
+      const state=getCellState(t,i);
+      const cls=state==='done'?'st-done':state==='overdue'?'st-overdue':state==='pending'?'st-pending':'st-future';
+      return `<td class="td-check"><div class="chk-cell ${cls}">${CKSVG}</div></td>`;
+    }).join('');
+    const doneCount=t.completed.filter(Boolean).length;
+    return `<tr><td class="td-num">${idx+1}</td><td class="td-topic"><div class="td-topic-name">${esc(t.name)}</div><div class="td-topic-sub">${doneCount}/8</div></td>${cells}</tr>`;
+  }).join('');
+  el.innerHTML=`<div class="tbl-wrap"><table class="rtbl"><thead><tr><th class="th-num">#</th><th class="th-topic">Topic</th>${headerCols}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="legend"><div class="leg-item"><div class="leg-box leg-done">${CKSVG}</div>Completed</div><div class="leg-item"><div class="leg-box leg-overdue">${CKSVG}</div>Overdue</div><div class="leg-item"><div class="leg-box leg-pending">${CKSVG}</div>Pending</div></div>`;
+}
+
+function renderTopics(){
+  const q=(document.getElementById('topics-search')?.value||'').toLowerCase();
+  const filtered=db.topics.filter(t=>!q||t.name.toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q));
+  if(!filtered.length){
+    document.getElementById('topics-body').innerHTML=`<div class="empty-box" style="padding:44px 22px;"><svg style="width:38px;height:38px;stroke:#9a9fa8;fill:none;stroke-width:1.5;margin-bottom:10px;" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><div style="font-size:15px;font-weight:700;color:#1a2f5a;margin-bottom:6px;">No topics found</div><p>${!db.topics.length?'Start by adding topics you\'ve studied today.':'No topics match your search.'}</p></div>`;
+    return;
+  }
+  document.getElementById('topics-body').innerHTML=`<div class="topics-grid">${filtered.map(t=>{
+    const done=t.completed.filter(Boolean).length;
+    const pct=Math.round((done/8)*100);
+    const startedStr=fmtDate(t.studiedDate);
+    return `<div class="topic-card-big" onclick="openDetail('${t.id}')">
+      <div class="tcb-name">${esc(t.name)}</div>
+      <div class="tcb-date">Started: ${startedStr}</div>
+      <div class="tcb-prog-label"><span>PROGRESS</span><span>${done} / 8 REVISIONS</span></div>
+      <div class="tcb-bar-bg"><div class="tcb-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderDetail(id){
+  const t=db.topics.find(x=>x.id===id);
+  if(!t){goTo('topics');return;}
+  const tod=ds(today());
+  const done=t.completed.filter(Boolean).length;
+  const cards=R_LABELS.map((r,i)=>{
+    let state='pending',iconCls='pending',cardCls='';
+    if(t.completed[i]){state='done';iconCls='done-i';cardCls='done-card';}
+    else if(t.revisions[i]<tod){state='overdue';iconCls='overdue-i';cardCls='overdue-card';}
+    else if(t.revisions[i]===tod){state='today';iconCls='today-i';cardCls='today-card-r';}
+    const icon=state==='done'?CKSVG:CLKSVG;
+    return `<div class="rcard ${cardCls}">
+      <div class="rcard-top">
+        <span class="rcard-tag">${r}</span>
+        <span class="rcard-icon ${iconCls}">${icon}</span>
+      </div>
+      <div class="rcard-when">${R_DAY[i].toUpperCase()}</div>
+      <div class="rcard-date">${fmtDate(t.revisions[i])}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('detail-body').innerHTML=`
+    <button class="detail-back" onclick="goTo('topics')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back to Topics</button>
+    <div class="detail-header">
+      <div class="detail-title">${esc(t.name)}</div>
+      <div class="detail-btns">
+        <button class="btn-edit" onclick="openEdit('${t.id}')"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>
+        <button class="btn-delete" onclick="deleteTopic('${t.id}')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>Delete</button>
+      </div>
+    </div>
+    <div class="detail-started"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Started: ${fmtDate(t.studiedDate)}${t.category?' · '+esc(t.category):''}</div>
+    <div class="detail-rev-header">
+      <div class="detail-rev-title">Revision History</div>
+      <div class="detail-count-pill">${done} / 8 Completed</div>
+    </div>
+    <div class="rev-cards-grid">${cards}</div>`;
+}
+
+function openEdit(id){
+  const t=db.topics.find(x=>x.id===id);if(!t)return;
+  editingId=id;
+  document.getElementById('edit-name').value=t.name;
+  document.getElementById('edit-cat').value=t.category||'';
+  document.getElementById('edit-modal').style.display='flex';
+}
+
+function saveEdit(){
+  const t=db.topics.find(x=>x.id===editingId);if(!t)return;
+  const name=document.getElementById('edit-name').value.trim();
+  if(!name)return;
+  t.name=name;t.category=document.getElementById('edit-cat').value.trim();
+  saveDB();document.getElementById('edit-modal').style.display='none';
+  renderDetail(editingId);renderTopics();
+}
+
+function deleteTopic(id){
+  if(!confirm('Delete this topic and all its revision data?'))return;
+  db.topics=db.topics.filter(t=>t.id!==id);
+  saveDB();goTo('topics');renderTracker();renderDashboard();
+}
+
+function closeModal(e){if(e.target===e.currentTarget)document.getElementById('edit-modal').style.display='none';}
+
+function addStudySession(){
+  const raw=document.getElementById('f-topics').value.trim();
+  const cat=document.getElementById('f-cat').value.trim();
+  const dt=document.getElementById('f-date').value||ds(today());
+  const fb=document.getElementById('add-feedback');
+  if(!raw){fb.style.color='#b91c1c';fb.textContent='Please enter at least one topic.';return;}
+  const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  lines.forEach(name=>{db.topics.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,category:cat,studiedDate:dt,revisions:getRevDates(dt),completed:Array(8).fill(false)});});
+  saveDB();
+  document.getElementById('f-topics').value='';document.getElementById('f-cat').value='';
+  fb.style.color='#15803d';fb.textContent=`✓ ${lines.length} topic${lines.length>1?'s':''} added! R1–R8 scheduled automatically.`;
+  setTimeout(()=>fb.textContent='',3500);
+}
+
+const dq=getDQ();
+document.getElementById('daily-quote').textContent='"'+dq.q+'"';
+document.getElementById('daily-attr').textContent=dq.a;
+loadDB();renderDashboard();
+</script>
